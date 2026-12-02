@@ -1,4 +1,206 @@
 # Reference
+## Asistente
+<details><summary><code>client.asistente.<a href="/src/api/resources/asistente/client/Client.ts">preguntar</a>({ ...params }) -> WrestaurantApi.AsistenteRespuestaDto</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Responde en español preguntas sobre el negocio con datos de tus puntos de venta: ventas, cortes y turnos, formas de pago, productos, meseros, cancelaciones, descuentos y más. Solo consulta; nunca modifica nada.
+
+Para una pregunta de seguimiento («¿y el domingo?») envía el `conversacionId` de la respuesta anterior. Si tu cuenta tiene varios puntos de venta y la pregunta no dice cuál, la respuesta pregunta de cuál sucursal; contesta en la misma conversación.
+
+La mayoría de las respuestas tardan entre 3 y 15 segundos; el máximo es 90. Para mostrar el avance mientras tanto, envía `Accept: text/event-stream`: la respuesta llega como eventos `accepted`, `status`, `tool_started`, `delta` (el texto de la respuesta mientras se escribe), `delta_reset` (descarta el texto parcial), `answer` (con el mismo cuerpo que esta respuesta y que reemplaza el texto parcial) o `error`, y `done`.
+
+No responde contraseñas, licencias ni datos personales de clientes.
+
+Requiere el complemento del asistente activo en tu cuenta (403 si no lo tiene). Con la llave de WRestaurant, el uso cuenta contra el límite diario y mensual del complemento (429 al alcanzarlo). Si tu complemento usa tu propia llave de Anthropic, el costo del modelo se cobra en tu cuenta de Anthropic y no hay límite de nuestro lado; si Anthropic rechaza la llave o no tiene saldo, la respuesta es 403 con el motivo.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.asistente.preguntar({});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `WrestaurantApi.AsistentePreguntaBody` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AsistenteClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.asistente.<a href="/src/api/resources/asistente/client/Client.ts">getConversacion</a>({ ...params }) -> WrestaurantApi.AsistenteConversacionDto</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Devuelve las preguntas y respuestas de una conversación con el asistente, de la más antigua a la más reciente.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.asistente.getConversacion({
+    conversacionId: "conversacionId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `WrestaurantApi.GetConversacionAsistenteRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AsistenteClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.asistente.<a href="/src/api/resources/asistente/client/Client.ts">deleteConversacion</a>({ ...params }) -> void</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Elimina una conversación con el asistente. Ya no se puede consultar ni continuar.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.asistente.deleteConversacion({
+    conversacionId: "conversacionId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `WrestaurantApi.DeleteConversacionAsistenteRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `AsistenteClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Impresoras
 <details><summary><code>client.impresoras.<a href="/src/api/resources/impresoras/client/Client.ts">listPrinters</a>({ ...params }) -> WrestaurantApi.PrinterDto[]</code></summary>
 <dl>

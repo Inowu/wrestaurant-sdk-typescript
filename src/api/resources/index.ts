@@ -2,6 +2,8 @@ export * from "./almacenes/client/requests/index.js";
 export * as almacenes from "./almacenes/index.js";
 export * from "./asistencias/client/requests/index.js";
 export * as asistencias from "./asistencias/index.js";
+export * from "./asistente/client/requests/index.js";
+export * as asistente from "./asistente/index.js";
 export * from "./cheques/client/requests/index.js";
 export * as cheques from "./cheques/index.js";
 export * from "./clientes/client/requests/index.js";

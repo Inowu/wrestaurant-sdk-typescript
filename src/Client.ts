@@ -2,6 +2,7 @@
 
 import { AlmacenesClient } from "./api/resources/almacenes/client/Client.js";
 import { AsistenciasClient } from "./api/resources/asistencias/client/Client.js";
+import { AsistenteClient } from "./api/resources/asistente/client/Client.js";
 import { ChequesClient } from "./api/resources/cheques/client/Client.js";
 import { ClientesClient } from "./api/resources/clientes/client/Client.js";
 import { ComprasClient } from "./api/resources/compras/client/Client.js";
@@ -34,6 +35,7 @@ export declare namespace WrestaurantApiClient {
 
 export class WrestaurantApiClient {
     protected readonly _options: NormalizedClientOptionsWithAuth<WrestaurantApiClient.Options>;
+    protected _asistente: AsistenteClient | undefined;
     protected _impresoras: ImpresorasClient | undefined;
     protected _puntosDeVenta: PuntosDeVentaClient | undefined;
     protected _productos: ProductosClient | undefined;
@@ -59,6 +61,10 @@ export class WrestaurantApiClient {
 
     constructor(options: WrestaurantApiClient.Options) {
         this._options = normalizeClientOptionsWithAuth(options);
+    }
+
+    public get asistente(): AsistenteClient {
+        return (this._asistente ??= new AsistenteClient(this._options));
     }
 
     public get impresoras(): ImpresorasClient {

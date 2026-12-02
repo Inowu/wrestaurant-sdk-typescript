@@ -45,15 +45,7 @@ Instantiate and use the client with the following:
 import { WrestaurantApiClient } from "@wrestaurant/sdk";
 
 const client = new WrestaurantApiClient({ apiKey: "YOUR_API_KEY", apiKey: "YOUR_API_KEY", licenseKey: "YOUR_LICENSE_KEY" });
-await client.impresoras.createPrinter({
-    licenseKey: "DS5D2368HCME4O9X",
-    printerIp: "192.168.1.50",
-    displayName: "Cocina",
-    widthMm: 80,
-    source: "windows",
-    sourceId: "POS-01",
-    kind: "thermal"
-});
+await client.asistente.preguntar({});
 ```
 
 ## Environments
@@ -76,7 +68,7 @@ following namespace:
 ```typescript
 import { WrestaurantApi } from "@wrestaurant/sdk";
 
-const request: WrestaurantApi.ListPrintersImpresorasRequest = {
+const request: WrestaurantApi.AsistentePreguntaBody = {
     ...
 };
 ```
@@ -90,7 +82,7 @@ will be thrown.
 import { WrestaurantApiError } from "@wrestaurant/sdk";
 
 try {
-    await client.impresoras.createPrinter(...);
+    await client.asistente.preguntar(...);
 } catch (err) {
     if (err instanceof WrestaurantApiError) {
         console.log(err.statusCode);
@@ -497,9 +489,9 @@ const text = new TextDecoder().decode(bytes);
 This SDK supports direct imports of subpackage clients, which allows JavaScript bundlers to tree-shake and include only the imported subpackage code. This results in much smaller bundle sizes.
 
 ```typescript
-import { ImpresorasClient } from '@wrestaurant/sdk/impresoras';
+import { AsistenteClient } from '@wrestaurant/sdk/asistente';
 
-const client = new ImpresorasClient({...});
+const client = new AsistenteClient({...});
 ```
 
 ### Additional Headers
@@ -516,7 +508,7 @@ const client = new WrestaurantApiClient({
     }
 });
 
-const response = await client.impresoras.createPrinter(..., {
+const response = await client.asistente.preguntar(..., {
     headers: {
         'X-Custom-Header': 'custom value'
     }
@@ -528,7 +520,7 @@ const response = await client.impresoras.createPrinter(..., {
 If you would like to send additional query string parameters as part of the request, use the `queryParams` request option.
 
 ```typescript
-const response = await client.impresoras.createPrinter(..., {
+const response = await client.asistente.preguntar(..., {
     queryParams: {
         'customQueryParamKey': 'custom query param value'
     }
@@ -558,7 +550,7 @@ Which status codes are retried depends on the `retryStatusCodes` generator confi
 Use the `maxRetries` request option to configure this behavior.
 
 ```typescript
-const response = await client.impresoras.createPrinter(..., {
+const response = await client.asistente.preguntar(..., {
     maxRetries: 0 // override maxRetries at the request level
 });
 ```
@@ -568,7 +560,7 @@ const response = await client.impresoras.createPrinter(..., {
 The SDK defaults to a 60 second timeout. Use the `timeoutInSeconds` option to configure this behavior.
 
 ```typescript
-const response = await client.impresoras.createPrinter(..., {
+const response = await client.asistente.preguntar(..., {
     timeoutInSeconds: 30 // override timeout to 30s
 });
 ```
@@ -579,7 +571,7 @@ The SDK allows users to abort requests at any point by passing in an abort signa
 
 ```typescript
 const controller = new AbortController();
-const response = await client.impresoras.createPrinter(..., {
+const response = await client.asistente.preguntar(..., {
     abortSignal: controller.signal
 });
 controller.abort(); // aborts the request
@@ -591,7 +583,7 @@ The SDK provides access to raw response data, including headers, through the `.w
 The `.withRawResponse()` method returns a promise that results to an object with a `data` and a `rawResponse` property.
 
 ```typescript
-const { data, rawResponse } = await client.impresoras.createPrinter(...).withRawResponse();
+const { data, rawResponse } = await client.asistente.preguntar(...).withRawResponse();
 
 console.log(data);
 console.log(rawResponse.headers['X-My-Header']);
