@@ -11,4 +11,6 @@ export interface AsistentePreguntaBody {
     conversacionId?: string | null;
     /** Id opcional que genera tu aplicación para no enviar dos veces la misma pregunta: si ya se recibió en esa conversación, la respuesta es 409. */
     idCliente?: string | null;
+    /** Licencia opcional del punto de venta a consultar. Con ella el asistente responde sobre esa sucursal sin preguntar cuál; sin ella, si tienes varias, pregunta de cuál. 404 si la licencia no es de tu cuenta. */
+    licenseKey?: string | null;
 }

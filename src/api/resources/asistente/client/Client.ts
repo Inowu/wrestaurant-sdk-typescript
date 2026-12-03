@@ -25,7 +25,7 @@ export class AsistenteClient {
     /**
      * Responde en español preguntas sobre el negocio con datos de tus puntos de venta: ventas, cortes y turnos, formas de pago, productos, meseros, cancelaciones, descuentos y más. Solo consulta; nunca modifica nada.
      *
-     * Para una pregunta de seguimiento («¿y el domingo?») envía el `conversacionId` de la respuesta anterior. Si tu cuenta tiene varios puntos de venta y la pregunta no dice cuál, la respuesta pregunta de cuál sucursal; contesta en la misma conversación.
+     * Para una pregunta de seguimiento («¿y el domingo?») envía el `conversacionId` de la respuesta anterior. Si tu cuenta tiene varios puntos de venta y la pregunta no dice cuál, la respuesta pregunta de cuál sucursal; contesta en la misma conversación. Si tu aplicación ya sabe qué sucursal se consulta, envía su `licenseKey` y el asistente responde sobre ella sin preguntar.
      *
      * La mayoría de las respuestas tardan entre 3 y 15 segundos; el máximo es 90. Para mostrar el avance mientras tanto, envía `Accept: text/event-stream`: la respuesta llega como eventos `accepted`, `status`, `tool_started`, `delta` (el texto de la respuesta mientras se escribe), `delta_reset` (descarta el texto parcial), `answer` (con el mismo cuerpo que esta respuesta y que reemplaza el texto parcial) o `error`, y `done`.
      *
