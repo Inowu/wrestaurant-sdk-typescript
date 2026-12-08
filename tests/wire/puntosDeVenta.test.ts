@@ -5,6 +5,72 @@ import { WrestaurantApiClient } from "../../src/Client";
 import { mockServerPool } from "../mock-server/MockServerPool";
 
 describe("PuntosDeVentaClient", () => {
+    test("listPos (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = [
+            {
+                id: "id",
+                displayName: "displayName",
+                licenseKey: "licenseKey",
+                status: "status",
+                installed: true,
+                version: "version",
+                capabilities: ["capabilities"],
+                timeZone: "timeZone",
+                lastSeenAt: "2024-01-15T09:30:00Z",
+                createdAt: "2024-01-15T09:30:00Z",
+            },
+        ];
+
+        server.mockEndpoint().get("/api/v1/me/pos").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
+
+        const response = await client.puntosDeVenta.listPos();
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("listPos (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server.mockEndpoint().get("/api/v1/me/pos").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.puntosDeVenta.listPos();
+        }).rejects.toThrow(WrestaurantApi.UnauthorizedError);
+    });
+
+    test("listPos (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+
+        const rawResponseBody = {};
+
+        server.mockEndpoint().get("/api/v1/me/pos").respondWith().statusCode(429).jsonBody(rawResponseBody).build();
+
+        await expect(async () => {
+            return await client.puntosDeVenta.listPos();
+        }).rejects.toThrow(WrestaurantApi.TooManyRequestsError);
+    });
+
     test("getTicketHeader (1)", async () => {
         const server = mockServerPool.createServer();
         const client = new WrestaurantApiClient({

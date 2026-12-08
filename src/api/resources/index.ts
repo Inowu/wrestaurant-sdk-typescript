@@ -44,3 +44,6 @@ export * from "./tiposDescuento/client/requests/index.js";
 export * as tiposDescuento from "./tiposDescuento/index.js";
 export * from "./turnos/client/requests/index.js";
 export * as turnos from "./turnos/index.js";
+export * from "./webhooks/client/requests/index.js";
+export * as webhooks from "./webhooks/index.js";
+export * from "./webhooks/types/index.js";

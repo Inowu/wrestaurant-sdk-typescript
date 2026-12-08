@@ -23,6 +23,7 @@ import { ProveedoresClient } from "./api/resources/proveedores/client/Client.js"
 import { PuntosDeVentaClient } from "./api/resources/puntosDeVenta/client/Client.js";
 import { TiposDescuentoClient } from "./api/resources/tiposDescuento/client/Client.js";
 import { TurnosClient } from "./api/resources/turnos/client/Client.js";
+import { WebhooksClient } from "./api/resources/webhooks/client/Client.js";
 import type { BaseClientOptions, BaseRequestOptions } from "./BaseClient.js";
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "./BaseClient.js";
 import * as core from "./core/index.js";
@@ -38,6 +39,7 @@ export class WrestaurantApiClient {
     protected _asistente: AsistenteClient | undefined;
     protected _impresoras: ImpresorasClient | undefined;
     protected _puntosDeVenta: PuntosDeVentaClient | undefined;
+    protected _webhooks: WebhooksClient | undefined;
     protected _productos: ProductosClient | undefined;
     protected _estaciones: EstacionesClient | undefined;
     protected _grupos: GruposClient | undefined;
@@ -73,6 +75,10 @@ export class WrestaurantApiClient {
 
     public get puntosDeVenta(): PuntosDeVentaClient {
         return (this._puntosDeVenta ??= new PuntosDeVentaClient(this._options));
+    }
+
+    public get webhooks(): WebhooksClient {
+        return (this._webhooks ??= new WebhooksClient(this._options));
     }
 
     public get productos(): ProductosClient {
