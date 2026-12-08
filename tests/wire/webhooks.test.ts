@@ -754,6 +754,7 @@ describe("WebhooksClient", () => {
                 createdAt: "2024-01-15T09:30:00Z",
                 deliveredAt: "2024-01-15T09:30:00Z",
                 nextAttemptAt: "2024-01-15T09:30:00Z",
+                isTest: true,
             },
         ];
 

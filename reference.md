@@ -1329,7 +1329,7 @@ await client.webhooks.deleteWebhook({
 <dl>
 <dd>
 
-Envía a la URL el último evento real del punto de venta (o uno de ejemplo si el agente no está conectado), marcado con `test: true`.
+Envía a la URL el último evento real del punto de venta (o uno de ejemplo si el agente no está conectado), marcado con `test: true`. El envío queda registrado en las entregas con `isTest: true` y no se reintenta.
 </dd>
 </dl>
 </dd>
@@ -1394,7 +1394,7 @@ await client.webhooks.testWebhook({
 <dl>
 <dd>
 
-Devuelve las últimas 50 entregas de la suscripción, con su estado e intentos.
+Devuelve las últimas 50 entregas de la suscripción, con su estado e intentos. Incluye los envíos de prueba, marcados con `isTest: true`.
 </dd>
 </dl>
 </dd>

@@ -16,6 +16,8 @@ export interface WebhookDeliveryDto {
     createdAt?: string | undefined;
     deliveredAt?: (string | null) | undefined;
     nextAttemptAt?: string | undefined;
+    /** true si es un envío de prueba («probar»); las pruebas no se reintentan. */
+    isTest?: boolean | undefined;
 }
 
 export namespace WebhookDeliveryDto {
