@@ -2,7 +2,8 @@
 
 /**
  * Cuerpo que recibe la URL suscrita. `id` es estable por evento (sirve para descartar
- * duplicados); `occurredAt` es la hora local del punto de venta.
+ * duplicados); `occurredAt` es la hora local del punto de venta con su desfase UTC
+ * (ISO 8601, p. ej. `2026-12-08T22:00:00-06:00`).
  */
 export interface WebhookEnvelope {
     id?: (string | null) | undefined;
