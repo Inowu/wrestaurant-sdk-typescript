@@ -1938,8 +1938,15 @@ describe("OrdenesClient", () => {
             licenseKey: "test",
             environment: server.baseUrl,
         });
-        const rawRequestBody = {};
-        const rawResponseBody = { jobId: "jobId", folio: 1, mesaAnterior: "mesaAnterior", mesa: "mesa" };
+        const rawRequestBody = { idMesa: "107", usuario: "02" };
+        const rawResponseBody = {
+            jobId: "jobId",
+            folio: 1,
+            mesaAnterior: "mesaAnterior",
+            mesa: "mesa",
+            idMesaAnterior: "idMesaAnterior",
+            idMesa: "idMesa",
+        };
 
         server
             .mockEndpoint()
@@ -1953,6 +1960,8 @@ describe("OrdenesClient", () => {
         const response = await client.ordenes.renameOrder({
             licenseKey: "licenseKey",
             folio: 1,
+            idMesa: "107",
+            usuario: "02",
         });
         expect(response).toEqual(rawResponseBody);
     });
@@ -2091,6 +2100,608 @@ describe("OrdenesClient", () => {
 
         await expect(async () => {
             return await client.ordenes.renameOrder({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.TooManyRequestsError);
+    });
+
+    test("splitOrder (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            items: [
+                { movimiento: 1, idProducto: "01015", cantidad: 0.25 },
+                { movimiento: 3, idProducto: "04023", cantidad: 1 },
+            ],
+            noPersonas: 1,
+            usuario: "02",
+        };
+        const rawResponseBody = {
+            jobId: "jobId",
+            folio: 1,
+            itemsMovidos: 1,
+            cuentaNueva: { folio: 1, mesa: "mesa", total: 1.1, subtotal: 1.1, totalArticulos: 1.1 },
+            totales: {
+                totalSinDescuento: 1.1,
+                subtotal: 1.1,
+                subtotalConDescuento: 1.1,
+                totalDescuentos: 1.1,
+                descuento: 1.1,
+                descuentoImporte: 1.1,
+                totalImpuestos: 1.1,
+                total: 1.1,
+                totalSinDescuentoImp: 1.1,
+                totalAlimentos: 1.1,
+                totalBebidas: 1.1,
+                totalOtros: 1.1,
+                totalCortesias: 1.1,
+                totalArticulos: 1.1,
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/dividir/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.ordenes.splitOrder({
+            licenseKey: "licenseKey",
+            folio: 1,
+            items: [
+                {
+                    movimiento: 1,
+                    idProducto: "01015",
+                    cantidad: 0.25,
+                },
+                {
+                    movimiento: 3,
+                    idProducto: "04023",
+                    cantidad: 1,
+                },
+            ],
+            noPersonas: 1,
+            usuario: "02",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("splitOrder (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/dividir/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.splitOrder({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.BadRequestError);
+    });
+
+    test("splitOrder (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/dividir/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.splitOrder({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.UnauthorizedError);
+    });
+
+    test("splitOrder (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/dividir/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.splitOrder({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.NotFoundError);
+    });
+
+    test("splitOrder (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/dividir/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(424)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.splitOrder({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.FailedDependencyError);
+    });
+
+    test("splitOrder (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/dividir/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.splitOrder({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.TooManyRequestsError);
+    });
+
+    test("transferOrderItems (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {
+            folioDestino: 131,
+            items: [{ movimiento: 2, idProducto: "03085", cantidad: 1 }],
+            usuario: "02",
+        };
+        const rawResponseBody = {
+            jobId: "jobId",
+            folio: 1,
+            itemsMovidos: 1,
+            cuentaDestino: { folio: 1, mesa: "mesa", total: 1.1, subtotal: 1.1, totalArticulos: 1.1 },
+            totales: {
+                totalSinDescuento: 1.1,
+                subtotal: 1.1,
+                subtotalConDescuento: 1.1,
+                totalDescuentos: 1.1,
+                descuento: 1.1,
+                descuentoImporte: 1.1,
+                totalImpuestos: 1.1,
+                total: 1.1,
+                totalSinDescuentoImp: 1.1,
+                totalAlimentos: 1.1,
+                totalBebidas: 1.1,
+                totalOtros: 1.1,
+                totalCortesias: 1.1,
+                totalArticulos: 1.1,
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/traspasar/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.ordenes.transferOrderItems({
+            licenseKey: "licenseKey",
+            folio: 1,
+            folioDestino: 131,
+            items: [
+                {
+                    movimiento: 2,
+                    idProducto: "03085",
+                    cantidad: 1,
+                },
+            ],
+            usuario: "02",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("transferOrderItems (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/traspasar/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.transferOrderItems({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.BadRequestError);
+    });
+
+    test("transferOrderItems (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/traspasar/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.transferOrderItems({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.UnauthorizedError);
+    });
+
+    test("transferOrderItems (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/traspasar/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.transferOrderItems({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.NotFoundError);
+    });
+
+    test("transferOrderItems (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/traspasar/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(424)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.transferOrderItems({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.FailedDependencyError);
+    });
+
+    test("transferOrderItems (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/traspasar/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.transferOrderItems({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.TooManyRequestsError);
+    });
+
+    test("mergeOrders (1)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = { folios: [128, 131], usuario: "02" };
+        const rawResponseBody = {
+            jobId: "jobId",
+            folio: 1,
+            foliosAbsorbidos: [1],
+            itemsMovidos: 1,
+            noPersonas: 1,
+            mesas: ["mesas"],
+            totales: {
+                totalSinDescuento: 1.1,
+                subtotal: 1.1,
+                subtotalConDescuento: 1.1,
+                totalDescuentos: 1.1,
+                descuento: 1.1,
+                descuentoImporte: 1.1,
+                totalImpuestos: 1.1,
+                total: 1.1,
+                totalSinDescuentoImp: 1.1,
+                totalAlimentos: 1.1,
+                totalBebidas: 1.1,
+                totalOtros: 1.1,
+                totalCortesias: 1.1,
+                totalArticulos: 1.1,
+            },
+        };
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/juntar/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(200)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        const response = await client.ordenes.mergeOrders({
+            licenseKey: "licenseKey",
+            folio: 1,
+            folios: [128, 131],
+            usuario: "02",
+        });
+        expect(response).toEqual(rawResponseBody);
+    });
+
+    test("mergeOrders (2)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/juntar/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(400)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.mergeOrders({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.BadRequestError);
+    });
+
+    test("mergeOrders (3)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/juntar/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(401)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.mergeOrders({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.UnauthorizedError);
+    });
+
+    test("mergeOrders (4)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/juntar/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(404)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.mergeOrders({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.NotFoundError);
+    });
+
+    test("mergeOrders (5)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/juntar/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(424)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.mergeOrders({
+                licenseKey: "licenseKey",
+                folio: 1,
+            });
+        }).rejects.toThrow(WrestaurantApi.FailedDependencyError);
+    });
+
+    test("mergeOrders (6)", async () => {
+        const server = mockServerPool.createServer();
+        const client = new WrestaurantApiClient({
+            maxRetries: 0,
+            apiKey: "test",
+            licenseKey: "test",
+            environment: server.baseUrl,
+        });
+        const rawRequestBody = {};
+        const rawResponseBody = {};
+
+        server
+            .mockEndpoint()
+            .post("/api/v1/temp_ordenes/juntar/licenseKey/1")
+            .jsonBody(rawRequestBody)
+            .respondWith()
+            .statusCode(429)
+            .jsonBody(rawResponseBody)
+            .build();
+
+        await expect(async () => {
+            return await client.ordenes.mergeOrders({
                 licenseKey: "licenseKey",
                 folio: 1,
             });

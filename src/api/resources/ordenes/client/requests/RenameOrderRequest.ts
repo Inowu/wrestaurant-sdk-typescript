@@ -4,15 +4,33 @@
  * @example
  *     {
  *         licenseKey: "licenseKey",
- *         folio: 1
+ *         folio: 1,
+ *         idMesa: "107",
+ *         usuario: "02"
  *     }
  */
 export interface RenameOrderRequest {
     licenseKey: string;
     folio: number;
     "Idempotency-Key"?: string;
-    /** Nombre de la mesa, texto libre (por ejemplo `M-01` o `Barra 2`). */
+    /**
+     * Nombre de la cuenta, texto libre (por ejemplo `M-01` o `Barra 2`). Opcional si se
+     * envía `idMesa`.
+     */
     mesa?: string | null;
+    /**
+     * Mesa del mapa a la que se mueve la cuenta (clave de `GET /mesas`). La mesa debe estar
+     * libre; la mesa anterior se libera, la cuenta toma el área de la mesa nueva y las demás
+     * cuentas abiertas en la misma mesa se mueven con ella. El nombre no cambia salvo que se envíe
+     * `mesa`.
+     */
+    idMesa?: string | null;
+    /**
+     * Sólo con `idMesa`, para una cuenta que ocupa varias mesas (por ejemplo, tras juntar
+     * cuentas): la mesa que se deja, como en el punto de venta. Omitido = la cuenta deja todas sus
+     * mesas.
+     */
+    idMesaAnterior?: string | null;
     /** Mesero al que se atribuye el cambio en la bitácora. Omitido = `API`. */
     usuario?: string | null;
 }

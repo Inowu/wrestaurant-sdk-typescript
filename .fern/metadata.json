@@ -2,10 +2,10 @@
     "cliVersion": "5.37.9",
     "generatorName": "fernapi/fern-typescript-sdk",
     "generatorVersion": "3.70.7",
-    "originGitCommit": "bb63bbf62a4422e0c0b52beddfe35e8f91a79d62",
+    "originGitCommit": "759b9a34ffc499b340db7d34cab226a420868c80",
     "originGitCommitIsDirty": false,
     "invokedBy": "ci",
-    "requestedVersion": "1.16.1",
+    "requestedVersion": "1.17.0",
     "ciProvider": "github",
-    "sdkVersion": "1.16.1"
+    "sdkVersion": "1.17.0"
 }

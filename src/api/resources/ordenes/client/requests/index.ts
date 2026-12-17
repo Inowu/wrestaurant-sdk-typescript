@@ -9,5 +9,8 @@ export type { CreateOrderRequest } from "./CreateOrderRequest.js";
 export type { GetOpenOrdersOrdenesRequest } from "./GetOpenOrdersOrdenesRequest.js";
 export type { GetTempOrderDetailsOrdenesRequest } from "./GetTempOrderDetailsOrdenesRequest.js";
 export type { GetTempOrdersOrdenesRequest } from "./GetTempOrdersOrdenesRequest.js";
+export type { MergeOrdersRequest } from "./MergeOrdersRequest.js";
 export type { PrintOpenOrderRequest } from "./PrintOpenOrderRequest.js";
 export type { RenameOrderRequest } from "./RenameOrderRequest.js";
+export type { SplitOrderRequest } from "./SplitOrderRequest.js";
+export type { TransferOrderItemsRequest } from "./TransferOrderItemsRequest.js";

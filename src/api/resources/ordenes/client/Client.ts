@@ -1081,9 +1081,11 @@ export class OrdenesClient {
     }
 
     /**
-     * Cambia el nombre (mesa) de una cuenta abierta y registra el cambio en la bitácora del punto de venta.
+     * Con `mesa`, cambia el nombre de una cuenta abierta. Con `idMesa`, mueve la cuenta a otra mesa del mapa (clave de `GET /mesas`) como lo hace el punto de venta: la mesa anterior queda libre, la nueva queda ocupada y la cuenta toma el área de la mesa nueva. Las demás cuentas abiertas en la misma mesa (por ejemplo, las de una cuenta dividida) se mueven con ella. Cambiar de mesa no cambia el nombre de la cuenta; para eso envíe también `mesa`. Si la cuenta ocupa varias mesas (por ejemplo, tras juntar cuentas), `idMesaAnterior` indica cuál deja; sin él, deja todas. Ambos cambios se registran en la bitácora del punto de venta.
      *
-     * El nombre no puede estar en uso por otra cuenta abierta sin pagar (`code: TABLE_IN_USE`). La cuenta debe estar abierta: no pagada, no cancelada, no en uso en una estación, y sin imprimir (una cuenta impresa solo admite cambios si fue reabierta).
+     * El nombre no puede estar en uso por otra cuenta abierta sin pagar (`code: TABLE_IN_USE`). La cuenta debe estar abierta: no pagada, no cancelada, no en uso en una estación, y sin imprimir (una cuenta impresa solo admite cambios si fue reabierta; el punto de venta tampoco permite cambiarla de mesa).
+     *
+     * El cambio de mesa se rechaza si la mesa no existe (`code: MESA_NOT_FOUND`), si la cuenta ya está en ella (`code: MESA_SAME`), si otra cuenta abierta la ocupa (`code: MESA_OCCUPIED`), o si el punto de venta no permite cambiar de mesa (`code: TABLE_CHANGE_DISABLED`).
      *
      * @param {WrestaurantApi.RenameOrderRequest} request
      * @param {OrdenesClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -1097,7 +1099,9 @@ export class OrdenesClient {
      * @example
      *     await client.ordenes.renameOrder({
      *         licenseKey: "licenseKey",
-     *         folio: 1
+     *         folio: 1,
+     *         idMesa: "107",
+     *         usuario: "02"
      *     })
      */
     public renameOrder(
@@ -1187,6 +1191,365 @@ export class OrdenesClient {
             _response.rawResponse,
             "PUT",
             "/api/v1/temp_ordenes/mesa/{licenseKey}/{folio}",
+        );
+    }
+
+    /**
+     * Pasa productos de una cuenta abierta a una cuenta nueva, que se cobra por separado. La cantidad admite decimales: una entrada compartida entre cuatro se divide enviando `0.25` en tres llamadas (o una cuenta nueva por persona). Si la cantidad es igual a la de la línea, la línea completa se mueve; si es menor, el resto se queda en la cuenta de origen. Los modificadores acompañan a su producto en la misma proporción y no se pueden mover solos (`code: ITEM_IS_MODIFIER`).
+     *
+     * La cuenta nueva toma el nombre de la de origen con un sufijo (`205-A`, `205-B`…) salvo que se envíe `mesa`, y conserva su mesero, área, turno, mesa del mapa, cliente y descuento general. Un descuento general por importe fijo se reparte entre ambas cuentas según el valor de sus productos. Como lo hace el punto de venta, la cuenta de origen queda con una persona. Ambas cuentas quedan con sus totales recalculados y las líneas de la cuenta de origen se renumeran desde 1.
+     *
+     * Se rechaza si la cuenta tiene pagos registrados (`code: ORDER_HAS_PAYMENTS`) o si una cantidad excede la de su línea (`code: SPLIT_QUANTITY_INVALID`). La cuenta debe estar abierta: no pagada, no cancelada, no en uso en una estación, y sin imprimir (una cuenta impresa solo admite cambios si fue reabierta).
+     *
+     * @param {WrestaurantApi.SplitOrderRequest} request
+     * @param {OrdenesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link WrestaurantApi.BadRequestError}
+     * @throws {@link WrestaurantApi.UnauthorizedError}
+     * @throws {@link WrestaurantApi.NotFoundError}
+     * @throws {@link WrestaurantApi.FailedDependencyError}
+     * @throws {@link WrestaurantApi.TooManyRequestsError}
+     *
+     * @example
+     *     await client.ordenes.splitOrder({
+     *         licenseKey: "licenseKey",
+     *         folio: 1,
+     *         items: [{
+     *                 movimiento: 1,
+     *                 idProducto: "01015",
+     *                 cantidad: 0.25
+     *             }, {
+     *                 movimiento: 3,
+     *                 idProducto: "04023",
+     *                 cantidad: 1
+     *             }],
+     *         noPersonas: 1,
+     *         usuario: "02"
+     *     })
+     */
+    public splitOrder(
+        request: WrestaurantApi.SplitOrderRequest,
+        requestOptions?: OrdenesClient.RequestOptions,
+    ): core.HttpResponsePromise<WrestaurantApi.SplitOrderResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__splitOrder(request, requestOptions));
+    }
+
+    private async __splitOrder(
+        request: WrestaurantApi.SplitOrderRequest,
+        requestOptions?: OrdenesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<WrestaurantApi.SplitOrderResponse>> {
+        const { licenseKey, folio, "Idempotency-Key": idempotencyKey, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
+                "X-Api-Key": requestOptions?.apiKey ?? this._options?.apiKey,
+                "X-License-Key": requestOptions?.licenseKey ?? this._options?.licenseKey,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.WrestaurantApiEnvironment.Default,
+                `api/v1/temp_ordenes/dividir/${core.url.encodePathParam(licenseKey)}/${core.url.encodePathParam(folio)}`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: _body,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as WrestaurantApi.SplitOrderResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new WrestaurantApi.BadRequestError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new WrestaurantApi.UnauthorizedError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new WrestaurantApi.NotFoundError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                case 424:
+                    throw new WrestaurantApi.FailedDependencyError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new WrestaurantApi.TooManyRequestsError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.WrestaurantApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/v1/temp_ordenes/dividir/{licenseKey}/{folio}",
+        );
+    }
+
+    /**
+     * Pasa productos de una cuenta abierta a otra cuenta abierta (`folioDestino`), como el traspaso de productos del punto de venta. La cantidad admite decimales: si es igual a la de la línea, la línea completa se mueve; si es menor, el resto se queda en la cuenta de origen. Los modificadores acompañan a su producto en la misma proporción y no se pueden mover solos (`code: ITEM_IS_MODIFIER`).
+     *
+     * Los productos se agregan al final de la cuenta destino y las líneas que quedan en la cuenta de origen se renumeran desde 1. Ambas cuentas quedan con sus totales recalculados, cada una con su propio descuento general; mesas y número de personas no cambian. Cada producto pasado se registra en la bitácora del punto de venta.
+     *
+     * Se rechaza si el punto de venta no permite pasar productos entre cuentas (`code: TRANSFER_DISABLED`), si la cuenta de origen tiene pagos registrados (`code: ORDER_HAS_PAYMENTS`) o si una cantidad excede la de su línea (`code: SPLIT_QUANTITY_INVALID`). Ambas cuentas deben estar abiertas: no pagadas, no canceladas, no en uso en una estación, y sin imprimir (una cuenta impresa solo admite cambios si fue reabierta); un rechazo por la cuenta destino indica su `folio`.
+     *
+     * @param {WrestaurantApi.TransferOrderItemsRequest} request
+     * @param {OrdenesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link WrestaurantApi.BadRequestError}
+     * @throws {@link WrestaurantApi.UnauthorizedError}
+     * @throws {@link WrestaurantApi.NotFoundError}
+     * @throws {@link WrestaurantApi.FailedDependencyError}
+     * @throws {@link WrestaurantApi.TooManyRequestsError}
+     *
+     * @example
+     *     await client.ordenes.transferOrderItems({
+     *         licenseKey: "licenseKey",
+     *         folio: 1,
+     *         folioDestino: 131,
+     *         items: [{
+     *                 movimiento: 2,
+     *                 idProducto: "03085",
+     *                 cantidad: 1
+     *             }],
+     *         usuario: "02"
+     *     })
+     */
+    public transferOrderItems(
+        request: WrestaurantApi.TransferOrderItemsRequest,
+        requestOptions?: OrdenesClient.RequestOptions,
+    ): core.HttpResponsePromise<WrestaurantApi.TransferOrderItemsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__transferOrderItems(request, requestOptions));
+    }
+
+    private async __transferOrderItems(
+        request: WrestaurantApi.TransferOrderItemsRequest,
+        requestOptions?: OrdenesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<WrestaurantApi.TransferOrderItemsResponse>> {
+        const { licenseKey, folio, "Idempotency-Key": idempotencyKey, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
+                "X-Api-Key": requestOptions?.apiKey ?? this._options?.apiKey,
+                "X-License-Key": requestOptions?.licenseKey ?? this._options?.licenseKey,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.WrestaurantApiEnvironment.Default,
+                `api/v1/temp_ordenes/traspasar/${core.url.encodePathParam(licenseKey)}/${core.url.encodePathParam(folio)}`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: _body,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as WrestaurantApi.TransferOrderItemsResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new WrestaurantApi.BadRequestError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new WrestaurantApi.UnauthorizedError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new WrestaurantApi.NotFoundError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                case 424:
+                    throw new WrestaurantApi.FailedDependencyError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new WrestaurantApi.TooManyRequestsError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.WrestaurantApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/v1/temp_ordenes/traspasar/{licenseKey}/{folio}",
+        );
+    }
+
+    /**
+     * Junta una o más cuentas abiertas (`folios`) en la cuenta del folio de la ruta. Pueden ser de la misma mesa o de mesas diferentes. Los productos pasan a la cuenta y el número de personas se suma. Como lo hace el punto de venta, cada cuenta juntada se elimina (o queda cancelada sin productos si había sido reabierta) y la propina incluida de la cuenta se reinicia. El descuento general que aplica es el de la cuenta que recibe; el de las cuentas juntadas se descarta.
+     *
+     * Las mesas de las cuentas juntadas quedan ligadas a la cuenta y se liberan juntas al pagarla.
+     *
+     * Se rechaza si el punto de venta no permite juntar cuentas (`code: MERGE_DISABLED`), si sólo permite juntar cuentas del mismo mesero y no lo son (`code: MERGE_DIFFERENT_WAITER`), si una cuenta a juntar tiene pagos (`code: ORDER_HAS_PAYMENTS`). Todas las cuentas deben estar abiertas: no pagadas, no canceladas, no en uso en una estación, y sin imprimir (una cuenta impresa solo admite cambios si fue reabierta).
+     *
+     * @param {WrestaurantApi.MergeOrdersRequest} request
+     * @param {OrdenesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link WrestaurantApi.BadRequestError}
+     * @throws {@link WrestaurantApi.UnauthorizedError}
+     * @throws {@link WrestaurantApi.NotFoundError}
+     * @throws {@link WrestaurantApi.FailedDependencyError}
+     * @throws {@link WrestaurantApi.TooManyRequestsError}
+     *
+     * @example
+     *     await client.ordenes.mergeOrders({
+     *         licenseKey: "licenseKey",
+     *         folio: 1,
+     *         folios: [128, 131],
+     *         usuario: "02"
+     *     })
+     */
+    public mergeOrders(
+        request: WrestaurantApi.MergeOrdersRequest,
+        requestOptions?: OrdenesClient.RequestOptions,
+    ): core.HttpResponsePromise<WrestaurantApi.MergeOrdersResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__mergeOrders(request, requestOptions));
+    }
+
+    private async __mergeOrders(
+        request: WrestaurantApi.MergeOrdersRequest,
+        requestOptions?: OrdenesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<WrestaurantApi.MergeOrdersResponse>> {
+        const { licenseKey, folio, "Idempotency-Key": idempotencyKey, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({
+                "Idempotency-Key": idempotencyKey,
+                "X-Api-Key": requestOptions?.apiKey ?? this._options?.apiKey,
+                "X-License-Key": requestOptions?.licenseKey ?? this._options?.licenseKey,
+            }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.WrestaurantApiEnvironment.Default,
+                `api/v1/temp_ordenes/juntar/${core.url.encodePathParam(licenseKey)}/${core.url.encodePathParam(folio)}`,
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: _body,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as WrestaurantApi.MergeOrdersResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new WrestaurantApi.BadRequestError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new WrestaurantApi.UnauthorizedError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new WrestaurantApi.NotFoundError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                case 424:
+                    throw new WrestaurantApi.FailedDependencyError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new WrestaurantApi.TooManyRequestsError(
+                        _response.error.body as WrestaurantApi.ProblemDetails,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.WrestaurantApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/v1/temp_ordenes/juntar/{licenseKey}/{folio}",
         );
     }
 

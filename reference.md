@@ -3414,9 +3414,11 @@ await client.ordenes.cancelOrderItems({
 <dl>
 <dd>
 
-Cambia el nombre (mesa) de una cuenta abierta y registra el cambio en la bitácora del punto de venta.
+Con `mesa`, cambia el nombre de una cuenta abierta. Con `idMesa`, mueve la cuenta a otra mesa del mapa (clave de `GET /mesas`) como lo hace el punto de venta: la mesa anterior queda libre, la nueva queda ocupada y la cuenta toma el área de la mesa nueva. Las demás cuentas abiertas en la misma mesa (por ejemplo, las de una cuenta dividida) se mueven con ella. Cambiar de mesa no cambia el nombre de la cuenta; para eso envíe también `mesa`. Si la cuenta ocupa varias mesas (por ejemplo, tras juntar cuentas), `idMesaAnterior` indica cuál deja; sin él, deja todas. Ambos cambios se registran en la bitácora del punto de venta.
 
-El nombre no puede estar en uso por otra cuenta abierta sin pagar (`code: TABLE_IN_USE`). La cuenta debe estar abierta: no pagada, no cancelada, no en uso en una estación, y sin imprimir (una cuenta impresa solo admite cambios si fue reabierta).
+El nombre no puede estar en uso por otra cuenta abierta sin pagar (`code: TABLE_IN_USE`). La cuenta debe estar abierta: no pagada, no cancelada, no en uso en una estación, y sin imprimir (una cuenta impresa solo admite cambios si fue reabierta; el punto de venta tampoco permite cambiarla de mesa).
+
+El cambio de mesa se rechaza si la mesa no existe (`code: MESA_NOT_FOUND`), si la cuenta ya está en ella (`code: MESA_SAME`), si otra cuenta abierta la ocupa (`code: MESA_OCCUPIED`), o si el punto de venta no permite cambiar de mesa (`code: TABLE_CHANGE_DISABLED`).
 </dd>
 </dl>
 </dd>
@@ -3433,7 +3435,9 @@ El nombre no puede estar en uso por otra cuenta abierta sin pagar (`code: TABLE_
 ```typescript
 await client.ordenes.renameOrder({
     licenseKey: "licenseKey",
-    folio: 1
+    folio: 1,
+    idMesa: "107",
+    usuario: "02"
 });
 
 ```
@@ -3451,6 +3455,236 @@ await client.ordenes.renameOrder({
 <dd>
 
 **request:** `WrestaurantApi.RenameOrderRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `OrdenesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ordenes.<a href="/src/api/resources/ordenes/client/Client.ts">splitOrder</a>({ ...params }) -> WrestaurantApi.SplitOrderResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Pasa productos de una cuenta abierta a una cuenta nueva, que se cobra por separado. La cantidad admite decimales: una entrada compartida entre cuatro se divide enviando `0.25` en tres llamadas (o una cuenta nueva por persona). Si la cantidad es igual a la de la línea, la línea completa se mueve; si es menor, el resto se queda en la cuenta de origen. Los modificadores acompañan a su producto en la misma proporción y no se pueden mover solos (`code: ITEM_IS_MODIFIER`).
+
+La cuenta nueva toma el nombre de la de origen con un sufijo (`205-A`, `205-B`…) salvo que se envíe `mesa`, y conserva su mesero, área, turno, mesa del mapa, cliente y descuento general. Un descuento general por importe fijo se reparte entre ambas cuentas según el valor de sus productos. Como lo hace el punto de venta, la cuenta de origen queda con una persona. Ambas cuentas quedan con sus totales recalculados y las líneas de la cuenta de origen se renumeran desde 1.
+
+Se rechaza si la cuenta tiene pagos registrados (`code: ORDER_HAS_PAYMENTS`) o si una cantidad excede la de su línea (`code: SPLIT_QUANTITY_INVALID`). La cuenta debe estar abierta: no pagada, no cancelada, no en uso en una estación, y sin imprimir (una cuenta impresa solo admite cambios si fue reabierta).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ordenes.splitOrder({
+    licenseKey: "licenseKey",
+    folio: 1,
+    items: [{
+            movimiento: 1,
+            idProducto: "01015",
+            cantidad: 0.25
+        }, {
+            movimiento: 3,
+            idProducto: "04023",
+            cantidad: 1
+        }],
+    noPersonas: 1,
+    usuario: "02"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `WrestaurantApi.SplitOrderRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `OrdenesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ordenes.<a href="/src/api/resources/ordenes/client/Client.ts">transferOrderItems</a>({ ...params }) -> WrestaurantApi.TransferOrderItemsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Pasa productos de una cuenta abierta a otra cuenta abierta (`folioDestino`), como el traspaso de productos del punto de venta. La cantidad admite decimales: si es igual a la de la línea, la línea completa se mueve; si es menor, el resto se queda en la cuenta de origen. Los modificadores acompañan a su producto en la misma proporción y no se pueden mover solos (`code: ITEM_IS_MODIFIER`).
+
+Los productos se agregan al final de la cuenta destino y las líneas que quedan en la cuenta de origen se renumeran desde 1. Ambas cuentas quedan con sus totales recalculados, cada una con su propio descuento general; mesas y número de personas no cambian. Cada producto pasado se registra en la bitácora del punto de venta.
+
+Se rechaza si el punto de venta no permite pasar productos entre cuentas (`code: TRANSFER_DISABLED`), si la cuenta de origen tiene pagos registrados (`code: ORDER_HAS_PAYMENTS`) o si una cantidad excede la de su línea (`code: SPLIT_QUANTITY_INVALID`). Ambas cuentas deben estar abiertas: no pagadas, no canceladas, no en uso en una estación, y sin imprimir (una cuenta impresa solo admite cambios si fue reabierta); un rechazo por la cuenta destino indica su `folio`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ordenes.transferOrderItems({
+    licenseKey: "licenseKey",
+    folio: 1,
+    folioDestino: 131,
+    items: [{
+            movimiento: 2,
+            idProducto: "03085",
+            cantidad: 1
+        }],
+    usuario: "02"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `WrestaurantApi.TransferOrderItemsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `OrdenesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.ordenes.<a href="/src/api/resources/ordenes/client/Client.ts">mergeOrders</a>({ ...params }) -> WrestaurantApi.MergeOrdersResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Junta una o más cuentas abiertas (`folios`) en la cuenta del folio de la ruta. Pueden ser de la misma mesa o de mesas diferentes. Los productos pasan a la cuenta y el número de personas se suma. Como lo hace el punto de venta, cada cuenta juntada se elimina (o queda cancelada sin productos si había sido reabierta) y la propina incluida de la cuenta se reinicia. El descuento general que aplica es el de la cuenta que recibe; el de las cuentas juntadas se descarta.
+
+Las mesas de las cuentas juntadas quedan ligadas a la cuenta y se liberan juntas al pagarla.
+
+Se rechaza si el punto de venta no permite juntar cuentas (`code: MERGE_DISABLED`), si sólo permite juntar cuentas del mismo mesero y no lo son (`code: MERGE_DIFFERENT_WAITER`), si una cuenta a juntar tiene pagos (`code: ORDER_HAS_PAYMENTS`). Todas las cuentas deben estar abiertas: no pagadas, no canceladas, no en uso en una estación, y sin imprimir (una cuenta impresa solo admite cambios si fue reabierta).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.ordenes.mergeOrders({
+    licenseKey: "licenseKey",
+    folio: 1,
+    folios: [128, 131],
+    usuario: "02"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `WrestaurantApi.MergeOrdersRequest` 
     
 </dd>
 </dl>

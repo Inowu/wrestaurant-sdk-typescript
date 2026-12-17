@@ -5,4 +5,8 @@ export interface RenameOrderResponse {
     folio?: number | undefined;
     mesaAnterior?: (string | null) | undefined;
     mesa?: (string | null) | undefined;
+    /** Mesa del mapa que ocupaba la cuenta antes del cambio; nulo si no tenía o si no se cambió de mesa. */
+    idMesaAnterior?: (string | null) | undefined;
+    /** Mesa del mapa que ocupa la cuenta; nulo si no se cambió de mesa. */
+    idMesa?: (string | null) | undefined;
 }
